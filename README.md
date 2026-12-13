@@ -30,6 +30,8 @@ npm.cmd run dev
 
 Copy the generated secret from the terminal into the runner terminal, and keep it private. Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The database and schema are created when a route first accesses them. Keep the server bound to `127.0.0.1`. The included `dev` and `start` scripts set this binding.
 
+The server rendered pages call the local API using the current `PORT` value, which defaults to `3000`. Set `UPTIMEHQ_INTERNAL_ORIGIN` if the server needs a different internal address, such as `http://127.0.0.1:3100`.
+
 In a second terminal, set `UPTIMEHQ_TICK_SECRET` to the same value as the server and start the runner:
 
 ```powershell

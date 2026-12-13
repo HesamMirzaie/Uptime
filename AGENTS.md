@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## UI component policy
+
+- Use the existing shadcn/ui primitives in `components/ui` for interface controls and surfaces.
+- When a needed primitive is missing, add it with the shadcn CLI, then style it with the design tokens in `app/globals.css`.
+- Build application-level UI by composing these primitives. Keep colors, typography, radii, focus styles, and status treatments tied to semantic design tokens.
+- The current visual direction is Signal Studio: lilac surfaces, violet controls, signal orange for emphasis, and Space Grotesk with DM Mono for technical details.

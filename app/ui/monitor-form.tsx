@@ -3,11 +3,6 @@
 import { useActionState, useEffect, useId, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import { createMonitorAction, updateMonitorAction } from "../actions";
 import {
   emptyMonitorFormValues,
@@ -15,6 +10,8 @@ import {
   type Monitor,
   type MonitorFormValues,
 } from "./types";
+import { MonitorSelectField } from "./monitor-select-field";
+import { MonitorTextField } from "./monitor-text-field";
 
 type MonitorFormProps = {
   monitor?: Monitor;
@@ -61,32 +58,28 @@ export function MonitorForm({ monitor }: MonitorFormProps) {
     return state.field === field ? state.message : undefined;
   }
 
-  const fields = [
+  const numericFields = [
     {
       name: "timeout_s",
       label: "Timeout (seconds)",
-      type: "number",
       min: 1,
       max: 30,
     },
     {
       name: "expected_status",
       label: "Expected status",
-      type: "number",
       min: 100,
       max: 599,
     },
     {
       name: "failure_threshold",
       label: "Failures to alert",
-      type: "number",
       min: 1,
       max: 5,
     },
     {
       name: "recovery_threshold",
       label: "Successes to recover",
-      type: "number",
       min: 1,
       max: 5,
     },
@@ -95,121 +88,65 @@ export function MonitorForm({ monitor }: MonitorFormProps) {
   return (
     <form action={formAction} className="space-y-5 px-5 pb-6 sm:px-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label
-          className="flex flex-col gap-2 text-sm font-medium sm:col-span-2"
-          htmlFor={`${formId}-name`}
-        >
-          Name
-          <Input
-            id={`${formId}-name`}
-            name="name"
-            required
-            maxLength={100}
-            value={values.name}
-            onChange={(event) => update("name", event.target.value)}
-            placeholder="e.g. Main website"
-            aria-invalid={Boolean(fieldError("name"))}
-          />
-          {fieldError("name") && (
-            <span className="text-xs font-normal text-destructive">
-              {fieldError("name")}
-            </span>
-          )}
-        </label>
-
-        <label
-          className="flex flex-col gap-2 text-sm font-medium sm:col-span-2"
-          htmlFor={`${formId}-url`}
-        >
-          URL
-          <Input
-            id={`${formId}-url`}
-            name="url"
-            type="url"
-            required
-            value={values.url}
-            onChange={(event) => update("url", event.target.value)}
-            placeholder="https://example.com"
-            aria-invalid={Boolean(fieldError("url"))}
-          />
-          {fieldError("url") && (
-            <span className="text-xs font-normal text-destructive">
-              {fieldError("url")}
-            </span>
-          )}
-        </label>
-
-        <label
-          className="flex flex-col gap-2 text-sm font-medium"
-          htmlFor={`${formId}-method`}
-        >
-          Method
-          <NativeSelect
-            id={`${formId}-method`}
-            name="method"
-            className="w-full"
-            value={values.method}
-            onChange={(event) => update("method", event.target.value)}
-            aria-invalid={Boolean(fieldError("method"))}
-          >
-            <NativeSelectOption value="GET">GET</NativeSelectOption>
-            <NativeSelectOption value="HEAD">HEAD</NativeSelectOption>
-          </NativeSelect>
-          {fieldError("method") && (
-            <span className="text-xs font-normal text-destructive">
-              {fieldError("method")}
-            </span>
-          )}
-        </label>
-
-        <label
-          className="flex flex-col gap-2 text-sm font-medium"
-          htmlFor={`${formId}-interval`}
-        >
-          Check every
-          <NativeSelect
-            id={`${formId}-interval`}
-            name="interval_s"
-            className="w-full"
-            value={values.interval_s}
-            onChange={(event) => update("interval_s", event.target.value)}
-            aria-invalid={Boolean(fieldError("interval_s"))}
-          >
-            <NativeSelectOption value="60">1 minute</NativeSelectOption>
-            <NativeSelectOption value="300">5 minutes</NativeSelectOption>
-            <NativeSelectOption value="900">15 minutes</NativeSelectOption>
-          </NativeSelect>
-          {fieldError("interval_s") && (
-            <span className="text-xs font-normal text-destructive">
-              {fieldError("interval_s")}
-            </span>
-          )}
-        </label>
-
-        {fields.map((field) => (
-          <label
-            className="flex flex-col gap-2 text-sm font-medium"
-            htmlFor={`${formId}-${field.name}`}
+        <MonitorTextField
+          field="name"
+          id={`${formId}-name`}
+          label="Name"
+          value={values.name}
+          error={fieldError("name")}
+          placeholder="e.g. Main website"
+          wide
+          onChange={(value) => update("name", value)}
+        />
+        <MonitorTextField
+          field="url"
+          id={`${formId}-url`}
+          label="URL"
+          value={values.url}
+          error={fieldError("url")}
+          type="url"
+          placeholder="https://example.com"
+          wide
+          onChange={(value) => update("url", value)}
+        />
+        <MonitorSelectField
+          field="method"
+          id={`${formId}-method`}
+          label="Method"
+          value={values.method}
+          error={fieldError("method")}
+          options={[
+            { value: "GET", label: "GET" },
+            { value: "HEAD", label: "HEAD" },
+          ]}
+          onChange={(value) => update("method", value)}
+        />
+        <MonitorSelectField
+          field="interval_s"
+          id={`${formId}-interval`}
+          label="Check every"
+          value={values.interval_s}
+          error={fieldError("interval_s")}
+          options={[
+            { value: "60", label: "1 minute" },
+            { value: "300", label: "5 minutes" },
+            { value: "900", label: "15 minutes" },
+          ]}
+          onChange={(value) => update("interval_s", value)}
+        />
+        {numericFields.map((field) => (
+          <MonitorTextField
+            field={field.name}
+            id={`${formId}-${field.name}`}
+            label={field.label}
+            value={values[field.name]}
+            error={fieldError(field.name)}
+            type="number"
+            min={field.min}
+            max={field.max}
+            onChange={(value) => update(field.name, value)}
             key={field.name}
-          >
-            {field.label}
-            <Input
-              id={`${formId}-${field.name}`}
-              name={field.name}
-              type={field.type}
-              min={field.min}
-              max={field.max}
-              required
-              value={values[field.name]}
-              onChange={(event) => update(field.name, event.target.value)}
-              aria-invalid={Boolean(fieldError(field.name))}
-            />
-            {fieldError(field.name) && (
-              <span className="text-xs font-normal text-destructive">
-                {fieldError(field.name)}
-              </span>
-            )}
-          </label>
+          />
         ))}
       </div>
 
@@ -220,7 +157,12 @@ export function MonitorForm({ monitor }: MonitorFormProps) {
       )}
 
       <div className="flex justify-end">
-          <Button type="submit" disabled={pending} size="lg" className="bg-accent text-accent-foreground hover:bg-accent/85">
+        <Button
+          type="submit"
+          disabled={pending}
+          size="lg"
+          className="bg-accent text-accent-foreground hover:bg-accent/85"
+        >
           {pending ? "Saving…" : monitor ? "Save changes" : "Add monitor"}
         </Button>
       </div>

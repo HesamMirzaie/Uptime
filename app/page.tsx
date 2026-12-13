@@ -3,6 +3,7 @@ import { DashboardHero } from "./ui/dashboard-hero";
 import { DashboardStatusSummary } from "./ui/dashboard-status-summary";
 import { MonitorListCard } from "./ui/monitor-list-card";
 import { RecentIncidentsCard } from "./ui/recent-incidents-card";
+import { ServiceUptimeChart } from "./ui/service-uptime-chart";
 import { Shell } from "./ui/shell";
 
 export const dynamic = "force-dynamic";
@@ -64,6 +65,11 @@ export default async function Dashboard() {
       <DashboardStatusSummary
         monitors={monitors}
         available={monitorAvailable}
+      />
+      <ServiceUptimeChart
+        monitors={monitors}
+        error={monitorError}
+        retryHref={retryHref}
       />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <MonitorListCard

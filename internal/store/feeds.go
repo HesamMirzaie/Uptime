@@ -16,9 +16,11 @@ type Check struct {
 }
 
 type Bucket struct {
-	Start   int64    `json:"start_at"`
-	End     int64    `json:"end_at"`
-	Average *float64 `json:"avg_latency_ms"`
+	Start            int64    `json:"start_at"`
+	End              int64    `json:"end_at"`
+	Average          *float64 `json:"avg_latency_ms"`
+	SuccessfulChecks int64    `json:"successful_checks"`
+	FailedChecks     int64    `json:"failed_checks"`
 }
 
 type CheckFeed struct {
@@ -39,19 +41,25 @@ func Checks(ctx context.Context, db *sql.DB, id, window string, now int64) (Chec
 	for start := feed.From; start < feed.To; start += width {
 		feed.Buckets = append(feed.Buckets, Bucket{Start: start, End: start + width})
 	}
-	rows, err := db.QueryContext(ctx, `SELECT CAST((checked_at-?)/? AS INTEGER), avg(latency_ms) FROM checks WHERE monitor_id=? AND checked_at>=? AND checked_at<? AND ok=1 GROUP BY 1`, feed.From, width, id, feed.From, feed.To)
+	rows, err := db.QueryContext(ctx, `SELECT CAST((checked_at-?)/? AS INTEGER), AVG(CASE WHEN ok=1 THEN latency_ms END), COUNT(CASE WHEN ok=1 THEN 1 END), COUNT(CASE WHEN ok=0 THEN 1 END) FROM checks WHERE monitor_id=? AND checked_at>=? AND checked_at<? GROUP BY 1`, feed.From, width, id, feed.From, feed.To)
 	if err != nil {
 		return feed, err
 	}
 	for rows.Next() {
 		var index int
-		var average float64
-		if err = rows.Scan(&index, &average); err != nil {
+		var average sql.NullFloat64
+		var successful, failed int64
+		if err = rows.Scan(&index, &average, &successful, &failed); err != nil {
 			rows.Close()
 			return feed, err
 		}
 		if index >= 0 && index < len(feed.Buckets) {
-			feed.Buckets[index].Average = &average
+			bucket := &feed.Buckets[index]
+			if average.Valid {
+				bucket.Average = &average.Float64
+			}
+			bucket.SuccessfulChecks = successful
+			bucket.FailedChecks = failed
 		}
 	}
 	err = rows.Err()

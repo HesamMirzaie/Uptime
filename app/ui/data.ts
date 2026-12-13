@@ -70,14 +70,7 @@ export function getFeed(id: string, window: "24h" | "7d") {
   );
 }
 
-export const percent = (value: number | null | undefined) =>
-  value == null ? "No data" : `${(value * 100).toFixed(2)}%`;
-
-export const latency = (value: number | null | undefined) =>
-  value == null ? "No data" : `${Math.round(value)} ms`;
-
-export const statusOf = (monitor: Monitor) =>
-  monitor.paused ? "paused" : monitor.state;
+export { latency, percent, statusOf } from "./format";
 
 export function toISOString(value: number) {
   return new Date(value).toISOString();

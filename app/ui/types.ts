@@ -48,6 +48,8 @@ export type Bucket = {
   start_at: number;
   end_at: number;
   avg_latency_ms: number | null;
+  successful_checks: number;
+  failed_checks: number;
 };
 
 export type Feed = {

@@ -7,7 +7,7 @@ import { MonitorHeader } from "./_components/monitor-header";
 import { MonitorIncidentsCard } from "./_components/monitor-incidents-card";
 import { MonitorUnavailable } from "./_components/monitor-unavailable";
 import { RecentChecksCard } from "./_components/recent-checks-card";
-import { ResponseTimeCard } from "./_components/response-time-card";
+import { ServiceHistoryCard } from "./_components/service-history-card";
 import { UptimeMetrics } from "./_components/uptime-metrics";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +61,7 @@ export default async function MonitorDetail({
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-5">
-          <ResponseTimeCard
+          <ServiceHistoryCard
             monitorId={id}
             window={window}
             buckets={feed?.buckets ?? []}
